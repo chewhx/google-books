@@ -1,7 +1,7 @@
 {
 	"name": "@chewhx/google-books",
-	"version": "4.1.0",
-	"description": "Search for books on Google Books",
+	"version": "4.1.1",
+	"description": "JavaScript and TypeScript client for Google Books search and volume lookups",
 	"author": "Chew Han Xiang <hello@chewhx.com>",
 	"license": "MIT",
 	"main": "dist/index.js",
@@ -10,9 +10,11 @@
 		"dist"
 	],
 	"keywords": [
-		"google",
+		"google-books",
+		"google-books-api",
 		"books",
-		"search"
+		"isbn",
+		"book-search"
 	],
 	"engines": {
 		"node": ">=18"
@@ -20,6 +22,10 @@
 	"repository": {
 		"url": "https://github.com/chewhx/google-books",
 		"type": "git"
+	},
+	"homepage": "https://github.com/chewhx/google-books#readme",
+	"bugs": {
+		"url": "https://github.com/chewhx/google-books/issues"
 	},
 	"scripts": {
 		"build": "tsc -p .",
