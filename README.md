@@ -131,11 +131,3 @@ Search for book with only isbn
 ```javascript
 isbn('978-0735211292');
 ```
-
-## Publishing a release
-
-The **Publish to npm** workflow runs from `main` and requires the version in `package.json`. It installs dependencies, runs tests, builds the package, and publishes to npm.
-
-For the one-time setup, open the [package settings](https://www.npmjs.com/package/@chewhx/google-books/access) on npm and add a GitHub Actions [trusted publisher](https://docs.npmjs.com/trusted-publishers/) with user `chewhx`, repository `google-books`, and workflow filename `publish.yml`. Leave the environment field blank and enable direct `npm publish`.
-
-After merging a version bump, open [GitHub Actions](https://github.com/chewhx/google-books/actions/workflows/publish.yml), select **Run workflow** on `main`, and enter the package version without a `v` prefix.

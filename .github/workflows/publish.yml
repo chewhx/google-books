@@ -17,7 +17,10 @@ concurrency:
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'chewhx' &&
+      github.triggering_actor == 'chewhx'
     runs-on: ubuntu-latest
     permissions:
       contents: read
