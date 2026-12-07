@@ -1,10 +1,13 @@
 name: Publish to npm
 
 on:
+  push:
+    branches: [main]
+    paths: [package.json]
   workflow_dispatch:
     inputs:
       version:
-        description: Version in package.json (for example, 4.1.0)
+        description: Version in package.json (for example, 4.1.1)
         required: true
         type: string
 
@@ -28,25 +31,42 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
 
+      - name: Check release version
+        id: release
+        env:
+          PREVIOUS_SHA: ${{ github.event.before }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          actual_version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_EVENT_NAME" = 'workflow_dispatch' ]; then
+            if [ "$actual_version" != "$RELEASE_VERSION" ]; then
+              echo "::error::The requested version must match package.json ($actual_version)."
+              exit 1
+            fi
+          else
+            previous_manifest=$(git show "${PREVIOUS_SHA}:package.json")
+            previous_version=$(printf '%s' "$previous_manifest" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
+            if [ "$actual_version" = "$previous_version" ]; then
+              echo "Package version is still $actual_version. Skipping publish."
+              exit 0
+            fi
+          fi
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-node@v6
+        if: steps.release.outputs.publish == 'true'
         with:
           node-version: '24'
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
-      - name: Check release version
-        env:
-          RELEASE_VERSION: ${{ inputs.version }}
+      - name: Install, test, build, and publish
+        if: steps.release.outputs.publish == 'true'
         run: |
-          actual_version=$(node -p "require('./package.json').version")
-          if [ "$actual_version" != "$RELEASE_VERSION" ]; then
-            echo "::error::The requested version must match package.json ($actual_version)."
-            exit 1
-          fi
-
-      - run: npm ci
-      - run: npm test -- --runInBand
-      - run: npm run build
-      - run: npm publish --access public
+          npm ci
+          npm test -- --runInBand
+          npm run build
+          npm publish --access public
