@@ -1,6 +1,6 @@
 {
 	"name": "@chewhx/google-books",
-	"version": "4.1.0",
+	"version": "4.1.1",
 	"description": "JavaScript and TypeScript client for Google Books search and volume lookups",
 	"author": "Chew Han Xiang <hello@chewhx.com>",
 	"license": "MIT",
