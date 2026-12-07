@@ -1,13 +1,15 @@
 import { Schema$Volume } from '../types/Resource';
+import { request, RequestOptions } from './request';
 
 /**
- *  Perform a volume Id search on Google Books API
+ * Perform a volume ID lookup on Google Books API.
  */
-export async function id(bookId: string): Promise<Schema$Volume> {
-	const res = await fetch(
-		`https://www.googleapis.com/books/v1/volumes/${bookId}`,
-		{ method: 'GET' }
+export function id(
+	bookId: string,
+	options?: RequestOptions
+): Promise<Schema$Volume> {
+	return request<Schema$Volume>(
+		`volumes/${encodeURIComponent(bookId)}`,
+		options
 	);
-	const json = await res.json();
-	return json;
 }

@@ -1,6 +1,6 @@
 {
 	"name": "@chewhx/google-books",
-	"version": "4.0.0",
+	"version": "4.1.0",
 	"description": "Search for books on Google Books",
 	"author": "Chew Han Xiang <hello@chewhx.com>",
 	"license": "MIT",

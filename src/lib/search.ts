@@ -1,55 +1,41 @@
 import { Schema$Volume2 } from '../types/Resource';
 import { Params } from '../types/Params';
 import { Query } from '../types/Query';
-
-const url = new URL('https://www.googleapis.com/books/v1/volumes');
+import { request, RequestOptions } from './request';
 
 /**
- *  Perform a volumes search on Google Books API
+ * Perform a volumes search on Google Books API.
  */
 export async function search(
-	{ q, intitle, inauthor, inpublisher, subject, isbn, lccn, oclc }: Query,
-	params?: Params
+	{ q, ...fields }: Query,
+	{ apiKey, ...params }: Params & RequestOptions = {}
 ): Promise<Schema$Volume2> {
-	if (intitle) {
-		q += `intitle:${intitle}`;
+	const terms = [q];
+	const fieldNames = [
+		'intitle',
+		'inauthor',
+		'inpublisher',
+		'subject',
+		'isbn',
+		'lccn',
+		'oclc',
+	] as const;
+
+	for (const name of fieldNames) {
+		const value = fields[name];
+		if (value) {
+			terms.push(`${name}:${value}`);
+		}
 	}
 
-	if (inauthor) {
-		q += `inauthor:${inauthor}`;
-	}
-	if (inpublisher) {
-		q += `inpublisher:${inpublisher}`;
-	}
-
-	if (subject) {
-		q += `subject:${subject}`;
+	const searchParams = new URLSearchParams({
+		q: terms.filter(Boolean).join(' '),
+	});
+	for (const [name, value] of Object.entries(params)) {
+		if (value !== undefined) {
+			searchParams.set(name, String(value));
+		}
 	}
 
-	if (isbn) {
-		q += `isbn:${isbn}`;
-	}
-
-	if (lccn) {
-		q += `lccn:${lccn}`;
-	}
-
-	if (oclc) {
-		q += `oclc:${oclc}`;
-	}
-
-	url.searchParams.set('q', q);
-
-	if (params) {
-		const arrayOfParams = Object.entries(params);
-		arrayOfParams.forEach(([key, value]) => {
-			url.searchParams.set(key, String(value));
-		});
-	}
-
-	const res = await fetch(url, { method: 'GET' });
-
-	const json = await res.json();
-
-	return json;
+	return request<Schema$Volume2>('volumes', { apiKey }, searchParams);
 }
